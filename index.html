@@ -1,0 +1,816 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Threshold-Based Alert Management System</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: #1e3a8a;
+    color: white;
+    padding: 20px 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+header h2 {
+    font-size: 22px;
+}
+
+header select {
+    padding: 9px;
+    border-radius: 6px;
+    border: none;
+}
+
+.container {
+    max-width: 1150px;
+    margin: 30px auto;
+    padding: 15px;
+}
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome h1 {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+
+.card h3 {
+    font-size: 15px;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.card h1 {
+    font-size: 30px;
+    color: #1e40af;
+}
+
+.section {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+
+.section h2 {
+    font-size: 20px;
+    margin-bottom: 20px;
+    color: #1e3a8a;
+}
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+button {
+    padding: 12px 20px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+.danger {
+    background: #dc2626;
+}
+
+.danger:hover {
+    background: #b91c1c;
+}
+
+.hidden {
+    display: none;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 550px;
+}
+
+th, td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+    background: #eff6ff;
+    color: #1e3a8a;
+}
+
+.status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.normal {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.high {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.low {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.alert-message {
+    padding: 15px;
+    margin-bottom: 12px;
+    border-radius: 7px;
+    background: #fee2e2;
+    border-left: 5px solid #dc2626;
+}
+
+.empty {
+    color: #64748b;
+    text-align: center;
+    padding: 20px;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #64748b;
+}
+
+@media(max-width: 600px) {
+    header {
+        padding: 18px;
+    }
+
+    .welcome h1 {
+        font-size: 22px;
+    }
+
+    .section {
+        padding: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>Threshold Alert System</h2>
+
+    <div>
+        <label for="role" style="display:inline;color:white">
+            User Role:
+        </label>
+
+        <select id="role" onchange="changeRole()">
+            <option value="OPERATOR">OPERATOR</option>
+            <option value="ADMIN">ADMIN</option>
+        </select>
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="welcome">
+        <h1 id="dashboardTitle">Operator Dashboard</h1>
+        <p>Monitor numeric values and manage threshold alerts.</p>
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Submitted Values</h3>
+            <h1 id="totalValues">0</h1>
+        </div>
+
+        <div class="card">
+            <h3>Total Alerts</h3>
+            <h1 id="totalAlerts">0</h1>
+        </div>
+
+        <div class="card">
+            <h3>Minimum Threshold</h3>
+            <h1 id="minDisplay">20</h1>
+        </div>
+
+        <div class="card">
+            <h3>Maximum Threshold</h3>
+            <h1 id="maxDisplay">80</h1>
+        </div>
+
+    </div>
+
+    <!-- ADMIN SECTION -->
+
+    <div id="adminSection" class="section hidden">
+
+        <h2>Manage Threshold Rules</h2>
+
+        <div class="form-group">
+            <label>Minimum Threshold</label>
+            <input type="number" id="minValue" value="20">
+        </div>
+
+        <div class="form-group">
+            <label>Maximum Threshold</label>
+            <input type="number" id="maxValue" value="80">
+        </div>
+
+        <button onclick="saveThreshold()">Save Threshold</button>
+
+        <p id="thresholdMessage" style="margin-top:15px"></p>
+
+    </div>
+
+    <!-- OPERATOR SECTION -->
+
+    <div id="operatorSection" class="section">
+
+        <h2>Submit Monitored Value</h2>
+
+        <div class="form-group">
+            <label>Operator Name</label>
+            <input type="text" id="operatorName"
+                   placeholder="Enter your name">
+        </div>
+
+        <div class="form-group">
+            <label>Enter Numeric Value</label>
+            <input type="number" id="monitoredValue"
+                   placeholder="Enter monitored value" step="any">
+        </div>
+
+        <button onclick="submitValue()">Submit Value</button>
+
+        <p id="resultMessage" style="margin-top:15px"></p>
+
+    </div>
+
+    <!-- ALERT SECTION -->
+
+    <div class="section">
+
+        <h2>Generated Alerts</h2>
+
+        <div id="alertList">
+            <p class="empty">No alerts generated yet.</p>
+        </div>
+
+    </div>
+
+    <!-- VALUE HISTORY -->
+
+    <div class="section">
+
+        <h2>Submitted Value History</h2>
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Operator</th>
+                        <th>Value</th>
+                        <th>Status</th>
+                        <th>Date & Time</th>
+                    </tr>
+                </thead>
+
+                <tbody id="valueTable"></tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- ADMIN ALERT OVERVIEW -->
+
+    <div id="adminOverview" class="section hidden">
+
+        <h2>Admin Alert Overview</h2>
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Operator</th>
+                        <th>Value</th>
+                        <th>Alert Type</th>
+                        <th>Date & Time</th>
+                    </tr>
+                </thead>
+
+                <tbody id="adminAlertTable"></tbody>
+            </table>
+
+        </div>
+
+        <button class="danger" onclick="clearData()"
+                style="margin-top:20px">
+            Clear Demo Data
+        </button>
+
+    </div>
+
+</div>
+
+<footer>
+    Threshold-Based Alert Management System | FSD-44
+</footer>
+
+<script>
+
+// LOAD DATA
+
+let minThreshold =
+    Number(localStorage.getItem("minThreshold")) || 20;
+
+let maxThreshold =
+    Number(localStorage.getItem("maxThreshold")) || 80;
+
+let values =
+    JSON.parse(localStorage.getItem("values")) || [];
+
+let alerts =
+    JSON.parse(localStorage.getItem("alerts")) || [];
+
+
+// SAVE DATA
+
+function saveData() {
+
+    localStorage.setItem("minThreshold", minThreshold);
+    localStorage.setItem("maxThreshold", maxThreshold);
+    localStorage.setItem("values", JSON.stringify(values));
+    localStorage.setItem("alerts", JSON.stringify(alerts));
+
+}
+
+
+// CHANGE USER ROLE
+
+function changeRole() {
+
+    const role = document.getElementById("role").value;
+
+    const adminSection =
+        document.getElementById("adminSection");
+
+    const operatorSection =
+        document.getElementById("operatorSection");
+
+    const adminOverview =
+        document.getElementById("adminOverview");
+
+    if (role === "ADMIN") {
+
+        adminSection.classList.remove("hidden");
+        operatorSection.classList.add("hidden");
+        adminOverview.classList.remove("hidden");
+
+        document.getElementById("dashboardTitle")
+            .innerText = "Admin Dashboard";
+
+    } else {
+
+        adminSection.classList.add("hidden");
+        operatorSection.classList.remove("hidden");
+        adminOverview.classList.add("hidden");
+
+        document.getElementById("dashboardTitle")
+            .innerText = "Operator Dashboard";
+
+    }
+
+    renderData();
+
+}
+
+
+// SAVE THRESHOLD RULES
+
+function saveThreshold() {
+
+    const minInput = document.getElementById("minValue");
+    const maxInput = document.getElementById("maxValue");
+
+    const min = Number(minInput.value);
+    const max = Number(maxInput.value);
+
+    if (
+        minInput.value.trim() === "" ||
+        maxInput.value.trim() === ""
+    ) {
+        alert("Please enter both thresholds.");
+        return;
+    }
+
+    if (!Number.isFinite(min) || !Number.isFinite(max) || min >= max) {
+
+        alert("Minimum threshold must be less than maximum threshold.");
+        return;
+
+    }
+
+    minThreshold = min;
+    maxThreshold = max;
+
+    saveData();
+
+    document.getElementById("thresholdMessage")
+        .innerText = "Threshold rules saved successfully!";
+
+    document.getElementById("thresholdMessage")
+        .style.color = "green";
+
+    renderData();
+
+}
+
+
+// SUBMIT MONITORED VALUE
+
+function submitValue() {
+
+    const operatorName =
+        document.getElementById("operatorName").value.trim();
+
+    const input =
+        document.getElementById("monitoredValue");
+
+    const value = Number(input.value);
+
+    if (operatorName === "") {
+
+        alert("Please enter operator name.");
+        return;
+
+    }
+
+    if (input.value.trim() === "" || !Number.isFinite(value)) {
+
+        alert("Please enter a valid numeric value.");
+        return;
+
+    }
+
+    const record = {
+
+        id: Date.now(),
+        operator: operatorName,
+        value: value,
+        date: new Date().toLocaleString(),
+        status: "NORMAL"
+
+    };
+
+
+    // AUTOMATIC THRESHOLD CHECKING
+
+    if (value > maxThreshold) {
+
+        record.status = "HIGH";
+
+        alerts.push({
+
+            id: Date.now(),
+            operator: operatorName,
+            value: value,
+            type: "HIGH ALERT",
+            message: "Value exceeded maximum threshold.",
+            date: record.date
+
+        });
+
+    }
+
+    else if (value < minThreshold) {
+
+        record.status = "LOW";
+
+        alerts.push({
+
+            id: Date.now(),
+            operator: operatorName,
+            value: value,
+            type: "LOW ALERT",
+            message: "Value fell below minimum threshold.",
+            date: record.date
+
+        });
+
+    }
+
+
+    // STORE RECORD
+
+    values.push(record);
+
+    saveData();
+
+    const result = document.getElementById("resultMessage");
+
+    if (record.status === "HIGH") {
+
+        result.innerText =
+            "HIGH ALERT! Value exceeded the maximum threshold.";
+
+        result.style.color = "red";
+
+    }
+
+    else if (record.status === "LOW") {
+
+        result.innerText =
+            "LOW ALERT! Value is below the minimum threshold.";
+
+        result.style.color = "#d97706";
+
+    }
+
+    else {
+
+        result.innerText =
+            "Value submitted successfully. Status: NORMAL";
+
+        result.style.color = "green";
+
+    }
+
+    input.value = "";
+
+    renderData();
+
+}
+
+
+// DISPLAY ALL DATA
+
+function renderData() {
+
+    document.getElementById("totalValues").innerText =
+        values.length;
+
+    document.getElementById("totalAlerts").innerText =
+        alerts.length;
+
+    document.getElementById("minDisplay").innerText =
+        minThreshold;
+
+    document.getElementById("maxDisplay").innerText =
+        maxThreshold;
+
+    document.getElementById("minValue").value =
+        minThreshold;
+
+    document.getElementById("maxValue").value =
+        maxThreshold;
+
+
+    // VALUE TABLE
+
+    const valueTable = document.getElementById("valueTable");
+
+    valueTable.innerHTML = "";
+
+    if (values.length === 0) {
+
+        valueTable.innerHTML =
+            `<tr><td colspan="5" class="empty">
+            No submitted values found.
+            </td></tr>`;
+
+    }
+
+    values.slice().reverse().forEach((item, index) => {
+
+        let statusClass = "normal";
+
+        if (item.status === "HIGH") {
+            statusClass = "high";
+        }
+
+        if (item.status === "LOW") {
+            statusClass = "low";
+        }
+
+        valueTable.innerHTML += `
+
+            <tr>
+                <td>${values.length - index}</td>
+                <td>${escapeHTML(item.operator)}</td>
+                <td>${item.value}</td>
+
+                <td>
+                    <span class="status ${statusClass}">
+                        ${item.status}
+                    </span>
+                </td>
+
+                <td>${escapeHTML(item.date)}</td>
+            </tr>
+
+        `;
+
+    });
+
+
+    // ALERT LIST
+
+    const alertList = document.getElementById("alertList");
+
+    alertList.innerHTML = "";
+
+    if (alerts.length === 0) {
+
+        alertList.innerHTML =
+            `<p class="empty">No alerts generated yet.</p>`;
+
+    }
+
+    alerts.slice().reverse().forEach(alert => {
+
+        alertList.innerHTML += `
+
+            <div class="alert-message">
+
+                <strong>${alert.type}</strong>
+
+                <p>${alert.message}</p>
+
+                <p>Operator: ${escapeHTML(alert.operator)}</p>
+
+                <p>Submitted Value: ${alert.value}</p>
+
+                <small>${escapeHTML(alert.date)}</small>
+
+            </div>
+
+        `;
+
+    });
+
+
+    // ADMIN ALERT TABLE
+
+    const adminTable =
+        document.getElementById("adminAlertTable");
+
+    adminTable.innerHTML = "";
+
+    if (alerts.length === 0) {
+
+        adminTable.innerHTML =
+            `<tr><td colspan="5" class="empty">
+            No alerts available.
+            </td></tr>`;
+
+    }
+
+    alerts.slice().reverse().forEach((alert, index) => {
+
+        adminTable.innerHTML += `
+
+            <tr>
+
+                <td>${alerts.length - index}</td>
+
+                <td>${escapeHTML(alert.operator)}</td>
+
+                <td>${alert.value}</td>
+
+                <td>
+                    <span class="status ${
+                        alert.type === "HIGH ALERT" ? "high" : "low"
+                    }">
+                        ${alert.type}
+                    </span>
+                </td>
+
+                <td>${escapeHTML(alert.date)}</td>
+
+            </tr>
+
+        `;
+
+    });
+
+}
+
+
+// HTML ESCAPING
+
+function escapeHTML(value) {
+
+    return String(value).replace(/[&<>"']/g, function(char) {
+
+        const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        };
+
+        return entities[char];
+
+    });
+
+}
+
+
+// CLEAR DEMO DATA
+
+function clearData() {
+
+    if (confirm("Are you sure you want to clear all demo data?")) {
+
+        values = [];
+        alerts = [];
+
+        saveData();
+
+        renderData();
+
+    }
+
+}
+
+
+// INITIALIZE APPLICATION
+
+renderData();
+changeRole();
+
+</script>
+
+</body>
+</html>

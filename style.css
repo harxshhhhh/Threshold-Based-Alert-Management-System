@@ -1,0 +1,340 @@
+
+/* ==============================
+   GLOBAL STYLES
+============================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+/* ==============================
+   HEADER
+============================== */
+
+header {
+    background: #1e3a8a;
+    color: white;
+    padding: 20px 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+header h2 {
+    font-size: 22px;
+}
+
+header select {
+    padding: 9px;
+    border-radius: 6px;
+    border: none;
+}
+
+/* ==============================
+   MAIN CONTAINER
+============================== */
+
+.container {
+    max-width: 1150px;
+    margin: 30px auto;
+    padding: 15px;
+}
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome h1 {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.welcome p {
+    color: #64748b;
+}
+
+/* ==============================
+   DASHBOARD CARDS
+============================== */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+}
+
+.card h3 {
+    font-size: 15px;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.card h1 {
+    font-size: 30px;
+    color: #1e40af;
+}
+
+/* ==============================
+   SECTIONS
+============================== */
+
+.section {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.section h2 {
+    font-size: 20px;
+    margin-bottom: 20px;
+    color: #1e3a8a;
+}
+
+/* ==============================
+   FORMS
+============================== */
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 15px;
+    outline: none;
+}
+
+input:focus,
+select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+/* ==============================
+   BUTTONS
+============================== */
+
+button {
+    padding: 12px 20px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+.danger {
+    background: #dc2626;
+}
+
+.danger:hover {
+    background: #b91c1c;
+}
+
+/* ==============================
+   TABLES
+============================== */
+
+.table-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 550px;
+}
+
+th,
+td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+th {
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-weight: bold;
+}
+
+tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* ==============================
+   STATUS INDICATORS
+============================== */
+
+.status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+.normal {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.high {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.low {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+/* ==============================
+   ALERT MESSAGES
+============================== */
+
+.alert-message {
+    padding: 15px;
+    margin-bottom: 12px;
+    border-radius: 7px;
+    background: #fee2e2;
+    border-left: 5px solid #dc2626;
+}
+
+.alert-message strong {
+    display: block;
+    margin-bottom: 8px;
+    color: #991b1b;
+}
+
+.alert-message p {
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+
+.alert-message small {
+    color: #64748b;
+}
+
+/* ==============================
+   EMPTY MESSAGES
+============================== */
+
+.empty {
+    color: #64748b;
+    text-align: center;
+    padding: 20px;
+}
+
+/* ==============================
+   VISIBILITY
+============================== */
+
+.hidden {
+    display: none !important;
+}
+
+/* ==============================
+   FOOTER
+============================== */
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* ==============================
+   RESPONSIVE DESIGN
+============================== */
+
+@media (max-width: 768px) {
+
+    header {
+        padding: 18px;
+    }
+
+    .container {
+        margin: 15px auto;
+    }
+
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .card {
+        padding: 16px;
+    }
+
+    .card h1 {
+        font-size: 25px;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    header select {
+        width: 100%;
+    }
+
+    .welcome h1 {
+        font-size: 22px;
+    }
+
+    .section {
+        padding: 17px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    button {
+        width: 100%;
+    }
+
+}
